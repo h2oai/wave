@@ -767,7 +767,12 @@ export const
         // If we have filters, check if any of the data-item's props (filter's keys) equals to any of its filter values.
         setFilteredItems(selectedFilters
           ? items.filter(item => Object.keys(selectedFilters)
-            .every(filterKey => !selectedFilters[filterKey].length || selectedFilters[filterKey].some(filterVal => String(item[filterKey]).includes(filterVal)))
+            .every(filterKey => !selectedFilters[filterKey].length || selectedFilters[filterKey].some(filterVal => {
+              const
+                value = String(item[filterKey]),
+                filter = String(filterVal)
+              return value === filter || value.split(',').some(tag => tag.trim() === filter.trim())
+            }))
           )
           : items
         )
