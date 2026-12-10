@@ -30,8 +30,6 @@ tag: # Bump version
 	$(SED) -i -r -e 's/"version": .+/"version": "$(VERSION)",/' package.json
 
 publish:
-	$(MAKE) test
-	$(MAKE) build
 	npx vsce publish --packagePath *.vsix
 
 publish-ovsx:

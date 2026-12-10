@@ -24,6 +24,9 @@ jobs:
       - name: Setup
         run: cd tools/vscode-extension && make setup
 
+      - name: Test and build VSCode extension
+        run: cd tools/vscode-extension && make test build
+
       - name: Publish VSCode extension
         run: make publish-vsc-extension
         env:
