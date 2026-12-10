@@ -32,10 +32,6 @@ jobs:
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
 
-      - uses: actions/setup-node@v3
-        with:
-          node-version: 22
-
       - name: Publish VSCode extension to Open VSX
         run: make publish-vsc-extension-ovsx
         env:
