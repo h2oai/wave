@@ -29,7 +29,7 @@
     "terser-webpack-plugin": "^5.1.1",
     "ts-loader": "^8.0.4",
     "typescript": "^4.0.3",
-    "webpack": "^5.27.2",
+    "webpack": "^5.88.2",
     "webpack-cli": "^3.3.12",
     "webpack-dev-server": "^3.11.0"
   }

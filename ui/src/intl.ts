@@ -99,7 +99,7 @@ export const
   compile = (s: S): ((data: any) => S) => (data: any) => {
     const intlRegex = /\{\{intl\s+([^}]+)\}\}/g
     if (intlRegex.test(s)) {
-      s = s.replace(intlRegex, (match, content) => {
+      s = s.replace(intlRegex, (_, content) => {
         const parts = content.trim().split(/\s+/)
         const varName = parts[0]
 
