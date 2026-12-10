@@ -34,5 +34,8 @@ publish:
 	$(MAKE) build
 	npx vsce publish --packagePath *.vsix
 
+publish-ovsx:
+	npx --yes ovsx@1.4.0 publish *.vsix
+
 clean:
 	rm -rf venv

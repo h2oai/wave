@@ -28,3 +28,28 @@ jobs:
         run: make publish-vsc-extension
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
+
+  publish-open-vsx:
+    name: Release Wave VSCode extension to Open VSX
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v2
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Setup
+        run: cd tools/vscode-extension && make setup
+
+      - name: Test and build VSCode extension
+        run: cd tools/vscode-extension && make test build
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 22
+
+      - name: Publish VSCode extension to Open VSX
+        run: make publish-vsc-extension-ovsx
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
