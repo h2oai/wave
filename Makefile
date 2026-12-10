@@ -226,8 +226,11 @@ publish-website: ## Publish website
 publish-pycharm: ## Publish PyCharm plugin
 	cd tools/intellij-plugin && $(MAKE) publish
 	
-publish-vsc-extension: ## Publish VS Code extension
+publish-vsc-extension: ## Publish VS Code extension to Microsoft's Visual Studio Marketplace
 	cd tools/vscode-extension && $(MAKE) publish
+
+publish-vsc-extension-ovsx: ## Publish VS Code extension to Open VSX
+	cd tools/vscode-extension && $(MAKE) publish-ovsx
 
 publish-university:
 	cd university && $(MAKE) publish
