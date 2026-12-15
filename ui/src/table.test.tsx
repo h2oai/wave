@@ -1044,6 +1044,41 @@ describe('Table.tsx', () => {
       expect(getAllByRole('row')).toHaveLength(tableProps.rows!.length + headerRow)
     })
 
+    it('Filters exact values when one value is a substring of another', () => {
+      tableProps = {
+        ...tableProps,
+        columns: [{ name: 'colname2', label: 'Col2', filterable: true }],
+        rows: [
+          { name: 'rowname1', cells: ['Joseph'] },
+          { name: 'rowname2', cells: ['Josephine'] },
+        ]
+      }
+      const { container, getByLabelText, getAllByRole } = render(<XTable model={tableProps} />)
+
+      fireEvent.click(container.querySelector(filterSelectorName)!)
+      fireEvent.click(getByLabelText('Joseph'))
+
+      expect(getAllByRole('row')).toHaveLength(1 + headerRow)
+    })
+
+    it('Filters individual comma-separated values', () => {
+      tableProps = {
+        ...tableProps,
+        columns: [tagsColumn],
+        rows: [
+          { name: 'rowname1', cells: ['TAG1'] },
+          { name: 'rowname2', cells: ['TAG2,TAG3'] },
+          { name: 'rowname3', cells: ['TAG2'] },
+        ]
+      }
+      const { container, getByLabelText, getAllByRole } = render(<XTable model={tableProps} />)
+
+      fireEvent.click(container.querySelector(filterSelectorName)!)
+      fireEvent.click(getByLabelText('TAG3'))
+
+      expect(getAllByRole('row')).toHaveLength(1 + headerRow)
+    })
+
     it('Filters correctly - multiple options', () => {
       const { container, getAllByText, getAllByRole } = render(<XTable model={tableProps} />)
 
