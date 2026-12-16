@@ -18,6 +18,7 @@ import React from 'react'
 import { stylesheet } from 'typestyle'
 import { cards, grid } from './layout'
 import { bond } from './ui'
+import { toBrowserURL } from './url'
 
 
 /** Create a card for displaying vector graphics. */
@@ -188,7 +189,7 @@ export const
             ...(o ? JSON.parse(o) : {}),
           }, i)) : [],
           backgroundImageSrc = image_path
-            ? 'url(' + image_path + ')'
+            ? 'url(' + toBrowserURL(image_path) + ')'
             : image ? `url(data:image/${image_type};base64,${image})`
               : undefined
 

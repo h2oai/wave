@@ -22,6 +22,7 @@ import { Command, toCommands } from './toolbar'
 import { XToolTip } from './tooltip'
 import { wave } from './ui'
 import { fixMenuOverflowStyles } from './parts/utils'
+import { toBrowserURL } from './url'
 
 /**
  * Create a button.
@@ -126,7 +127,7 @@ const
     const
       onClick = (ev: any) => {
         ev.stopPropagation()
-        if (path) window.open(path, "_blank")
+        if (path) window.open(toBrowserURL(path), "_blank")
         else if (name.startsWith('#')) window.location.hash = name.substring(1)
         else {
           wave.args[name] = value === undefined || value

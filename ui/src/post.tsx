@@ -21,6 +21,7 @@ import { XPersona } from './persona'
 import { clas, cssVar, px } from './theme'
 import { Command } from './toolbar'
 import { bond } from './ui'
+import { toBrowserURL } from './url'
 
 const css = stylesheet({
   card: {
@@ -97,7 +98,7 @@ export const View = bond(({ name, state, changed }: Model<State & { commands: Co
           {persona.persona && <XPersona model={persona.persona} />}
           {aux_value && <div className={clas('wave-s12 wave-t7', css.aux_value)}>{aux_value}</div>}
         </div>
-        <div className={css.img} style={{ backgroundImage: `url('${image}')` }}></div>
+        <div className={css.img} style={{ backgroundImage: `url('${toBrowserURL(image)}')` }}></div>
         {(caption || items) && (
           <div className={css.content}>
             {caption && <div className='wave-s14 wave-w4 wave-t7'>{caption}</div>}

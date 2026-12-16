@@ -103,7 +103,7 @@ func Run(conf ServerConf) {
 
 	if conf.Auth != nil {
 		var err error
-		if auth, err = newAuth(conf.Auth, conf.BaseURL, conf.BaseURL+"_auth/init", conf.BaseURL+"_auth/login", isTLS); err != nil {
+		if auth, err = newAuth(conf.Auth, conf.BaseURL, conf.BaseURL+"_auth/init", conf.BaseURL+"_auth/login", isTLS, conf.ResolveRelativeURLs); err != nil {
 			panic(fmt.Errorf("failed connecting to OIDC provider: %v", err))
 		}
 		handle("_auth/init", newLoginHandler(auth))
@@ -145,11 +145,15 @@ func Run(conf ServerConf) {
 		}))
 	}
 
-	webServer, err := newWebServer(site, broker, auth, conf.Keychain, conf.MaxRequestSize, conf.BaseURL, conf.WebDir, conf.Header)
+	webServer, err := newWebServer(site, broker, auth, conf.Keychain, conf.MaxRequestSize, conf.BaseURL, conf.ResolveRelativeURLs, conf.WebDir, conf.Header)
 	if err != nil {
 		panic(err)
 	}
 	handle("", webServer)
+	if conf.ResolveRelativeURLs && conf.BaseURL != "/" {
+		// The mux redirects the base URL without its slash to an absolute path, which leaves a proxy's prefix.
+		http.Handle(strings.TrimSuffix(conf.BaseURL, "/"), addTrailingSlash())
+	}
 
 	echo(Log{"t": "listen", "address": conf.Listen, "web-dir": conf.WebDir, "base-url": conf.BaseURL})
 

@@ -19,6 +19,7 @@ import { cards, Format, grid } from './layout'
 import { formItemWidth } from './theme'
 import { bond } from './ui'
 import { lightboxB } from './parts/lightbox'
+import { toBrowserURL } from './url'
 
 const
   css = stylesheet({
@@ -74,7 +75,7 @@ export const
     const
       { title, type, image, width, path_popup } = m,
       getImageSrc = ({ type, image, path }: Image) => path
-        ? path
+        ? toBrowserURL(path)
         : (image && type)
           ? `data:image/${type};base64,${image}`
           : '',

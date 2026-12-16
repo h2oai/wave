@@ -7,6 +7,7 @@ import { DrawnAnnotation, RangeAnnotator, TimeComponent } from './parts/range_an
 import { AnnotatorTags } from './text_annotator'
 import { clas, cssVar } from './theme'
 import { wave } from './ui'
+import { toBrowserURL } from './url'
 
 /** Create a unique tag type for use in an audio annotator. */
 export interface AudioAnnotatorTag {
@@ -127,7 +128,7 @@ export const XAudioAnnotator = ({ model }: { model: AudioAnnotator }) => {
       let arrBuffer: ArrayBuffer
       try {
         // The data audio needs to be fetched and processed manually to generate a waveform later.
-        const res = await fetch(model.path)
+        const res = await fetch(toBrowserURL(model.path))
         arrBuffer = await res.arrayBuffer()
       } catch (e) {
         setErrMsg('Could not download audio file.')

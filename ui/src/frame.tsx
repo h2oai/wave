@@ -18,6 +18,7 @@ import { stylesheet } from 'typestyle'
 import { cards, grid } from './layout'
 import { formItemWidth, clas } from './theme'
 import { bond } from './ui'
+import { toBrowserURL } from './url'
 
 const
   css = stylesheet({
@@ -96,7 +97,7 @@ const
   fixrefs = (s: S): S => s.replace(/(\s+src\s*=\s*["'])\//g, `$1${window.location.protocol}//${window.location.host}/`),
   inline = (s: S): S => URL.createObjectURL(new Blob([fixrefs(s)], { type: 'text/html' })),
   InlineFrame = ({ path, content }: { path?: S, content?: S }) => {
-    const src = React.useMemo(() => path ? path : content ? inline(content) : inline('Nothing to render.'), [path, content])
+    const src = React.useMemo(() => path ? toBrowserURL(path) : content ? inline(content) : inline('Nothing to render.'), [path, content])
     return <iframe title={xid()} src={src} frameBorder="0" width="100%" height="100%" />
   }
 

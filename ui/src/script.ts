@@ -1,4 +1,5 @@
 import { B, Dict, S } from './core'
+import { toBrowserURL } from './url'
 
 /**
  * Create a reference to an external Javascript file to be included on a page.
@@ -64,7 +65,7 @@ export const
       if (installedScripts[path]) return // load exactly once
       const e = document.createElement('script')
       e.type = type || 'text/javascript'
-      e.src = path
+      e.src = toBrowserURL(path)
       if (asynchronous) e.async = true
       if (cross_origin) e.crossOrigin = cross_origin
       if (referrer_policy) e.referrerPolicy = referrer_policy

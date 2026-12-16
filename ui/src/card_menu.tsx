@@ -22,6 +22,7 @@ import { clas, cssVar } from './theme'
 import { Command } from './toolbar'
 import { bond, wave } from './ui'
 import { forceFileDownload } from './link'
+import { toBrowserURL } from './url'
 
 const
   css = stylesheet({
@@ -61,9 +62,9 @@ const
       onClick = (ev?: React.MouseEvent<HTMLElement, MouseEvent> | React.KeyboardEvent<HTMLElement>) => {
         if (ev && download && path) {
           ev.preventDefault()
-          forceFileDownload(path)
+          forceFileDownload(toBrowserURL(path))
         }
-        else if (path) window.open(path, '_blank')
+        else if (path) window.open(toBrowserURL(path), '_blank')
         else if (name === editCommand) {
           if (value) editCard(value)
         }

@@ -22,6 +22,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"strings"
 	"sync"
 	"time"
 
@@ -113,9 +114,11 @@ type Auth struct {
 	initURL  string
 	loginURL string
 	secure   bool
+	// relative redirects to paths relative to the request, for a browser that sees the server under a prefix.
+	relative bool
 }
 
-func newAuth(conf *AuthConf, baseURL, initURL, loginURL string, secure bool) (*Auth, error) {
+func newAuth(conf *AuthConf, baseURL, initURL, loginURL string, secure, relative bool) (*Auth, error) {
 	oauth, err := connectToProvider(conf)
 	if err != nil {
 		return nil, err
@@ -128,7 +131,28 @@ func newAuth(conf *AuthConf, baseURL, initURL, loginURL string, secure bool) (*A
 		initURL:  initURL,
 		loginURL: loginURL,
 		secure:   secure,
+		relative: relative,
 	}, nil
+}
+
+// redirect redirects to target, a path under the base URL; resolving relative URLs, through a path relative to the request.
+func (auth *Auth) redirect(w http.ResponseWriter, r *http.Request, target string) {
+	if auth.relative && strings.HasPrefix(target, auth.baseURL) {
+		// Not http.Redirect, which makes relative URLs absolute again.
+		w.Header().Set("Location", relativeBase(resolveURL(r.URL.Path, auth.baseURL))+strings.TrimPrefix(target, auth.baseURL))
+		w.WriteHeader(http.StatusFound)
+		return
+	}
+	http.Redirect(w, r, target, http.StatusFound)
+}
+
+// cookiePath is the session cookie's path: the base URL, or, resolving relative URLs, "/", since the browser
+// sees the base URL under a prefix the server doesn't know.
+func (auth *Auth) cookiePath() string {
+	if auth.relative {
+		return "/"
+	}
+	return auth.baseURL
 }
 
 func (auth *Auth) get(key string) (*Session, bool) {
@@ -227,7 +251,7 @@ func (auth *Auth) redirectToLogin(w http.ResponseWriter, r *http.Request) {
 	q := u.Query()
 	q.Set("next", r.URL.Path)
 	u.RawQuery = q.Encode()
-	http.Redirect(w, r, u.String(), http.StatusFound)
+	auth.redirect(w, r, u.String())
 }
 
 func (auth *Auth) redirectToAuth(w http.ResponseWriter, r *http.Request) {
@@ -240,7 +264,7 @@ func (auth *Auth) redirectToAuth(w http.ResponseWriter, r *http.Request) {
 		q.Set("next", next)
 		u.RawQuery = q.Encode()
 	}
-	http.Redirect(w, r, u.String(), http.StatusFound)
+	auth.redirect(w, r, u.String())
 }
 
 func isRelativePath(s string) bool {
@@ -298,7 +322,7 @@ func (h *LoginHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	sessionID := uuid.New().String()
 
 	h.auth.set(&Session{id: sessionID, state: state, nonce: nonce, successURL: successURL, expiry: time.Now().Add(h.auth.conf.InactivityTimeout)})
-	cookie := http.Cookie{Name: authCookieName, Value: sessionID, Path: h.auth.baseURL, HttpOnly: true, Secure: h.auth.secure, SameSite: http.SameSiteLaxMode, Expires: time.Now().Add(h.auth.conf.SessionExpiry)}
+	cookie := http.Cookie{Name: authCookieName, Value: sessionID, Path: h.auth.cookiePath(), HttpOnly: true, Secure: h.auth.secure, SameSite: http.SameSiteLaxMode, Expires: time.Now().Add(h.auth.conf.SessionExpiry)}
 	http.SetCookie(w, &cookie)
 
 	var options []oauth2.AuthCodeOption
@@ -406,7 +430,7 @@ func (h *AuthHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	h.auth.set(session)
 
-	http.Redirect(w, r, session.successURL, http.StatusFound)
+	h.auth.redirect(w, r, session.successURL)
 }
 
 // LogoutHandler handles logout requests
@@ -456,7 +480,7 @@ func (h *LogoutHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (h *LogoutHandler) redirect(w http.ResponseWriter, r *http.Request, idToken string) {
 	if h.auth.conf.EndSessionURL == "" {
-		http.Redirect(w, r, h.auth.baseURL, http.StatusFound)
+		h.auth.redirect(w, r, h.auth.baseURL)
 		return
 	}
 

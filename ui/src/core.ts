@@ -935,7 +935,7 @@ const
 
 export const
   disconnect = () => refreshRateB(0),
-  connect = (address: S, handle: WaveEventHandler): Wave => {
+  connect = (address: S, handle: WaveEventHandler, slug: S = window.location.pathname): Wave => {
     let
       _socket: WebSocket | null = null,
       _page: XPage | null = null,
@@ -944,7 +944,6 @@ export const
       _clientID = ''
 
     const
-      slug = window.location.pathname,
       reconnect = (address: S) => {
         let wsAddr = address
         if (_clientID) wsAddr = `${address}?${new URLSearchParams({ 'client-id': _clientID })}`

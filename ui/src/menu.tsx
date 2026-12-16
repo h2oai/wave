@@ -5,6 +5,7 @@ import { stylesheet } from 'typestyle'
 import { fixMenuOverflowStyles } from './parts/utils'
 import { border, clas, cssVar } from './theme'
 import { Command, toCommands } from "./toolbar"
+import { toBrowserURL } from './url'
 
 const css = stylesheet({
   card: {
@@ -52,7 +53,7 @@ export const XMenu = ({ model }: { model: Menu }) => {
   return (
     // HACK: Marker css class.
     <div data-test={name} className={clas(css.card, 'w-menu')} ref={ref} onClick={toggleMenu}>
-      {image && <Fluent.Persona imageUrl={image} size={Fluent.PersonaSize.size48} styles={{ details: { padding: 0 } }} />}
+      {image && <Fluent.Persona imageUrl={image && toBrowserURL(image)} size={Fluent.PersonaSize.size48} styles={{ details: { padding: 0 } }} />}
       {icon && <Fluent.FontIcon className={css.icon} iconName={icon} />}
       {label && <Fluent.Text variant='mediumPlus' className='w-menu-label'>{label}</Fluent.Text>}
       <Fluent.ContextualMenu

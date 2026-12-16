@@ -21,6 +21,7 @@ import { CardEffect, cards, getEffectClass, toCardEffect } from './layout'
 import { XPersona } from './persona'
 import { clas, cssVar, padding } from './theme'
 import { bond, wave } from './ui'
+import { toBrowserURL } from './url'
 
 /** Create a navigation item. */
 export interface NavItem {
@@ -136,13 +137,13 @@ export const
           opacity: disabled ? 0.7 : undefined,
           marginTop: !linksOnly && idx === 0 && !g.label ? 30 : undefined
         },
-        url: path || getUrl(name),
+        url: path ? toBrowserURL(path) : getUrl(name),
         onClick: (ev) => {
           ev?.preventDefault()
           if (ev?.ctrlKey || ev?.metaKey) return
           valueB(name)
           if (hideNav) hideNav()
-          if (path) window.open(path, "_blank")
+          if (path) window.open(toBrowserURL(path), "_blank")
           else if (name.startsWith('#')) window.location.hash = name.substring(1)
           else {
             wave.args[name] = true
@@ -164,7 +165,7 @@ export const
             <div className={css.header}>
               {(image || icon) && (
                 <div className={css.brand}>
-                  {image && <img src={image} className={css.img} />}
+                  {image && <img src={toBrowserURL(image)} className={css.img} />}
                   {icon && !image && <Fluent.Icon iconName={icon} className={css.icon} style={{ color: cssVar(icon_color) }} />}
                 </div>
               )}
