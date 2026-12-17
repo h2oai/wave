@@ -18,7 +18,7 @@ const
   bodyEl = document.getElementsByTagName('body')[0],
   serverBaseURL = bodyEl.getAttribute('data-base-url') ?? '/',
   // Set when resolving relative URLs: the path from this page to the base URL, which a proxy may serve under a prefix the server never sees.
-  relativeBase = bodyEl.getAttribute('data-relative-base')
+  relativeBase = bodyEl.getAttribute('data-relative-base-url')
 
 export const
   /** The base URL as the browser sees it. */

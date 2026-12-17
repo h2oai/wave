@@ -17,7 +17,7 @@ import { Dict, S } from './core'
 // The module reads the page once, on load: set up the page, then load it.
 const load = (page: S, attrs: Dict<S>) => {
   window.history.pushState({}, '', page)
-  for (const a of ['data-base-url', 'data-relative-base']) document.body.removeAttribute(a)
+  for (const a of ['data-base-url', 'data-relative-base-url']) document.body.removeAttribute(a)
   for (const [k, v] of Object.entries(attrs)) document.body.setAttribute(k, v)
   let url: typeof import('./url') | undefined
   jest.isolateModules(() => { url = require('./url') })
@@ -35,7 +35,7 @@ describe('url.ts', () => {
   })
 
   it('maps server paths under the prefix the browser sees', () => {
-    const { baseURL, toBrowserURL, toServerURL } = load('/proxy/10101/demo', { 'data-base-url': '/', 'data-relative-base': './' })
+    const { baseURL, toBrowserURL, toServerURL } = load('/proxy/10101/demo', { 'data-base-url': '/', 'data-relative-base-url': './' })
     expect(baseURL).toBe('/proxy/10101/')
     expect(toBrowserURL('/_f/a.png')).toBe('/proxy/10101/_f/a.png')
     expect(toBrowserURL('/demo#tab')).toBe('/proxy/10101/demo#tab')
@@ -43,19 +43,19 @@ describe('url.ts', () => {
   })
 
   it('finds the base URL from pages below it', () => {
-    const { baseURL, toServerURL } = load('/proxy/10101/apps/demo', { 'data-base-url': '/', 'data-relative-base': '../' })
+    const { baseURL, toServerURL } = load('/proxy/10101/apps/demo', { 'data-base-url': '/', 'data-relative-base-url': '../' })
     expect(baseURL).toBe('/proxy/10101/')
     expect(toServerURL('/proxy/10101/apps/demo')).toBe('/apps/demo')
   })
 
   it('maps under a base URL of the server\'s own', () => {
-    const { baseURL, toBrowserURL } = load('/proxy/10101/foo/demo', { 'data-base-url': '/foo/', 'data-relative-base': './' })
+    const { baseURL, toBrowserURL } = load('/proxy/10101/foo/demo', { 'data-base-url': '/foo/', 'data-relative-base-url': './' })
     expect(baseURL).toBe('/proxy/10101/foo/')
     expect(toBrowserURL('/foo/_f/a.png')).toBe('/proxy/10101/foo/_f/a.png')
   })
 
   it('leaves other URLs alone', () => {
-    const { toBrowserURL } = load('/proxy/10101/demo', { 'data-base-url': '/', 'data-relative-base': './' })
+    const { toBrowserURL } = load('/proxy/10101/demo', { 'data-base-url': '/', 'data-relative-base-url': './' })
     expect(toBrowserURL(undefined as unknown as S)).toBeUndefined()
     for (const u of ['https://h2o.ai/a.png', '//cdn.example.com/a.js', 'data:image/png;base64,AAAA', '#tab', '?q=1', 'a.png', ''])
       expect(toBrowserURL(u)).toBe(u)

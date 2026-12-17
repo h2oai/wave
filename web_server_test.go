@@ -43,7 +43,7 @@ func TestMungeIndexPageKeepsAbsoluteAssetsByDefault(t *testing.T) {
 	no(err)
 	eq(strings.Contains(page, `src="/foo/wave-static/index.js"`), true)
 	eq(strings.Contains(page, `<body data-base-url="/foo/" data-nonce="n">`), true)
-	eq(strings.Contains(page, "data-relative-base"), false)
+	eq(strings.Contains(page, "data-relative-base-url"), false)
 }
 
 func TestMungeIndexPageKeepsRelativeAssetsWhenResolvingRelativeURLs(t *testing.T) {
@@ -52,18 +52,18 @@ func TestMungeIndexPageKeepsRelativeAssetsWhenResolvingRelativeURLs(t *testing.T
 	page, err := mungeIndexPage("/", testIndexPage, "n", true)
 	no(err)
 	eq(strings.Contains(page, `src="./wave-static/index.js"`), true)
-	eq(strings.Contains(page, `<body data-base-url="/" data-nonce="n" data-relative-base="./">`), true)
+	eq(strings.Contains(page, `<body data-base-url="/" data-nonce="n" data-relative-base-url="./">`), true)
 }
 
-func serveIndex(t *testing.T, resolveRelativeURLs bool, baseURL, url string) string {
+func serveIndex(t *testing.T, relativeURLs bool, baseURL, url string) string {
 	t.Helper()
-	index, err := mungeIndexPage(baseURL, testIndexPage, "n", resolveRelativeURLs)
+	index, err := mungeIndexPage(baseURL, testIndexPage, "n", relativeURLs)
 	if err != nil {
 		t.Fatal(err)
 	}
 	files := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
 	res := httptest.NewRecorder()
-	handleStatic([]byte(index), files, http.Header{}, baseURL, resolveRelativeURLs).ServeHTTP(res, httptest.NewRequest(http.MethodGet, url, nil))
+	handleStatic([]byte(index), files, http.Header{}, baseURL, relativeURLs).ServeHTTP(res, httptest.NewRequest(http.MethodGet, url, nil))
 	return res.Body.String()
 }
 
@@ -73,7 +73,7 @@ func TestHandleStaticPointsPagesBelowTheBaseURLBackToIt(t *testing.T) {
 	for url, base := range map[string]string{"/": "./", "/demo": "./", "/apps/demo": "../", "/a/b/c": "../../"} {
 		page := serveIndex(t, true, "/", url)
 		eq(strings.Contains(page, `src="`+base+`wave-static/index.js"`), true)
-		eq(strings.Contains(page, `data-relative-base="`+base+`"`), true)
+		eq(strings.Contains(page, `data-relative-base-url="`+base+`"`), true)
 	}
 	// Relative to the server's own base URL, which may be set too.
 	eq(strings.Contains(serveIndex(t, true, "/foo/", "/foo/apps/demo"), `src="../wave-static/index.js"`), true)

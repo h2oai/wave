@@ -51,7 +51,7 @@ func newWebServer(
 	keychain *keychain.Keychain,
 	maxRequestSize int64,
 	baseURL string,
-	resolveRelativeURLs bool,
+	relativeURLs bool,
 	webDir string,
 	header http.Header,
 ) (*WebServer, error) {
@@ -67,7 +67,7 @@ func newWebServer(
 		return nil, fmt.Errorf("failed generating nonce: %v", err)
 	}
 
-	indexHTML, err := mungeIndexPage(baseURL, string(indexPage), nonce, resolveRelativeURLs)
+	indexHTML, err := mungeIndexPage(baseURL, string(indexPage), nonce, relativeURLs)
 	if err != nil {
 		return nil, fmt.Errorf("failed munging default index.html page: %v", err)
 	}
@@ -87,7 +87,7 @@ func newWebServer(
 		header.Set("Content-Security-Policy", cspHeader)
 	}
 
-	fs := handleStatic([]byte(indexHTML), http.StripPrefix(baseURL, http.FileServer(http.Dir(webDir))), header, baseURL, resolveRelativeURLs)
+	fs := handleStatic([]byte(indexHTML), http.StripPrefix(baseURL, http.FileServer(http.Dir(webDir))), header, baseURL, relativeURLs)
 	if auth != nil {
 		fs = auth.wrap(fs)
 	}
@@ -103,12 +103,12 @@ func generateNonce() (string, error) {
 	return base64.StdEncoding.EncodeToString(nonce), nil
 }
 
-func mungeIndexPage(baseURL, html, nonce string, resolveRelativeURLs bool) (string, error) {
+func mungeIndexPage(baseURL, html, nonce string, relativeURLs bool) (string, error) {
 	// HACK: Set base URL as a body tag attribute, to be used by the front-end for deducing hash-routing and websocket addresses.
 	attrs := `data-base-url="` + baseURL + `" data-nonce="` + nonce + `"`
-	if resolveRelativeURLs {
-		// Keep ./wave-static/... relative to the page; data-relative-base is the path from the page to the base URL.
-		attrs += ` data-relative-base="./"`
+	if relativeURLs {
+		// Keep ./wave-static/... relative to the page; data-relative-base-url is the path from the page to the base URL.
+		attrs += ` data-relative-base-url="./"`
 	} else {
 		// ./wave-static/a/b/c.d -> /base-url/wave-static/a/b/c.d
 		html = strings.ReplaceAll(html, `="./wave-static/`, `="`+baseURL+"wave-static/")
@@ -236,7 +236,7 @@ func addTrailingSlash() http.Handler {
 	})
 }
 
-func handleStatic(indexPage []byte, fs http.Handler, extraHeader http.Header, baseURL string, resolveRelativeURLs bool) http.Handler {
+func handleStatic(indexPage []byte, fs http.Handler, extraHeader http.Header, baseURL string, relativeURLs bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// if the url has an extension, serve the file
 		if len(path.Ext(r.URL.Path)) > 0 {
@@ -255,7 +255,7 @@ func handleStatic(indexPage []byte, fs http.Handler, extraHeader http.Header, ba
 		copyHeaders(extraHeader, header)
 
 		// Pages below the base URL reach it, and the assets, through ../ instead of ./
-		if resolveRelativeURLs {
+		if relativeURLs {
 			if base := relativeBase(resolveURL(r.URL.Path, baseURL)); base != "./" {
 				w.Write(bytes.ReplaceAll(indexPage, []byte(`="./`), []byte(`="`+base)))
 				return

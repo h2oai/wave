@@ -4,6 +4,7 @@ import React from 'react'
 import { Component } from './form'
 import { cssVar } from './theme'
 import { wave } from './ui'
+import { toBrowserURL } from './url'
 
 /** 
  * A face pile displays a list of personas. Each circle represents a person and contains their image or initials.
@@ -36,7 +37,7 @@ export const XFacepile = ({ model }: { model: Facepile }) => {
     toFacepilePersona = (personas: Fluent.IFacepilePersona[], { persona }: Component) => {
       if (persona) {
         const { title, image, initials } = persona
-        personas.push({ personaName: title, imageUrl: image, imageInitials: initials })
+        personas.push({ personaName: title, imageUrl: image && toBrowserURL(image), imageInitials: initials })
       }
       return personas
     }

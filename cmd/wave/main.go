@@ -216,7 +216,7 @@ func main() {
 	serverConf.BuildDate = BuildDate
 	serverConf.Listen = conf.Listen
 	serverConf.BaseURL = conf.BaseUrl
-	serverConf.ResolveRelativeURLs = conf.ResolveRelativeUrls
+	serverConf.RelativeURLs = conf.RelativeUrls
 	serverConf.PublicDirs = splitDirs(conf.PublicDirs)
 	serverConf.PrivateDirs = splitDirs(conf.PrivateDirs)
 	serverConf.Init = conf.Init

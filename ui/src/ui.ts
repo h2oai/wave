@@ -14,7 +14,7 @@
 
 import { B, box, boxed, ChangeSet, connect, Dict, Disposable, on, Rec, S, U, Wave, WaveEvent, WaveEventType } from './core'
 import * as React from 'react'
-import { baseURL, toServerURL } from './url'
+import { baseURL, toBrowserURL, toServerURL } from './url'
 
 //
 // React Component + Dataflow
@@ -134,7 +134,7 @@ export const
           window.location.reload()
           break
         case WaveEventType.Redirect:
-          window.location.replace(e.url)
+          window.location.replace(toBrowserURL(e.url))
           break
         case WaveEventType.Config:
           config.username = e.username
