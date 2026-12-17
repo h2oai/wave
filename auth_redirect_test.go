@@ -16,7 +16,9 @@ package wave
 
 import (
 	"net/http"
+	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/h2oai/wave/pkg/assert"
@@ -59,4 +61,41 @@ func TestAuthCookiePath(t *testing.T) {
 	eq((&Auth{baseURL: "/foo/"}).cookiePath(), "/foo/")
 	// The browser sees /foo/ under a prefix: a cookie on /foo/ would never come back.
 	eq((&Auth{baseURL: "/foo/", relative: true}).cookiePath(), "/")
+}
+
+func TestAuthLogoutDeletesTheSessionCookie(t *testing.T) {
+	cases := []struct {
+		name string
+		auth *Auth
+		// Path the browser sees in front of the server's own paths.
+		prefix string
+	}{
+		{"root", &Auth{baseURL: "/"}, ""},
+		{"base URL", &Auth{baseURL: "/foo/"}, ""},
+		{"relative behind a prefix", &Auth{baseURL: "/", relative: true}, "/proxy/10101"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			eq, _, _ := assert.Assert(t)
+			c.auth.conf = &AuthConf{}
+			c.auth.sessions = map[string]*Session{}
+			jar, _ := cookiejar.New(nil)
+			browserURL := func(path string) *url.URL {
+				u, _ := url.Parse("http://localhost:18310" + c.prefix + path)
+				return u
+			}
+			page := browserURL(c.auth.baseURL + "demo")
+			jar.SetCookies(page, []*http.Cookie{{Name: authCookieName, Value: "s", Path: c.auth.cookiePath()}})
+			eq(len(jar.Cookies(page)), 1)
+
+			logout := c.auth.baseURL + "_auth/logout"
+			req := httptest.NewRequest(http.MethodGet, logout, nil)
+			req.AddCookie(&http.Cookie{Name: authCookieName, Value: "s"})
+			res := httptest.NewRecorder()
+			newLogoutHandler(c.auth, nil).ServeHTTP(res, req)
+
+			jar.SetCookies(browserURL(logout), res.Result().Cookies())
+			eq(len(jar.Cookies(page)), 0)
+		})
+	}
 }

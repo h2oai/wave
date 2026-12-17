@@ -459,6 +459,7 @@ func (h *LogoutHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Delete cookie.
 	cookie.MaxAge = -1
+	cookie.Path = h.auth.cookiePath()
 	cookie.Secure = h.auth.secure
 	http.SetCookie(w, cookie)
 
