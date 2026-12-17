@@ -27,6 +27,7 @@ type ServerConf struct {
 	BuildDate            string
 	Listen               string
 	BaseURL              string
+	RelativeURLs         bool
 	WebDir               string
 	DataDir              string
 	PublicDirs           []string
@@ -74,6 +75,7 @@ type Conf struct {
 	Version               bool   `cfg:"version" env:"H2O_WAVE_VERSION" cfgDefault:"false"`
 	Listen                string `cfg:"listen" env:"H2O_WAVE_LISTEN" cfgDefault:":10101" cfgHelper:"listen on this address"`
 	BaseUrl               string `cfg:"base-url" env:"H2O_WAVE_BASE_URL" cfgDefault:"/" cfgHelper:"the base URL (path prefix) to be used for resolving relative URLs (e.g. /foo/ or /foo/bar/, without the host)"`
+	RelativeUrls          bool   `cfg:"relative-urls" env:"H2O_WAVE_RELATIVE_URLS" cfgDefault:"false" cfgHelper:"resolve URLs in the browser, relative to the page's address, so apps work under any path prefix, including one the server never sees"`
 	WebDir                string `cfg:"web-dir" env:"H2O_WAVE_WEB_DIR" cfgDefault:"./www" cfgHelper:"directory to serve web assets from, hosted at /"`
 	DataDir               string `cfg:"data-dir" env:"H2O_WAVE_DATA_DIR" cfgDefault:"./data" cfgHelper:"directory to store site data"`
 	PublicDirs            string `cfg:"public-dir" env:"H2O_WAVE_PUBLIC_DIR" cfgDefault:"" cfgHelper:"additional directory to serve files from, in the format \"[url-path]@[filesystem-path]\", e.g. \"/public/files/@/some/local/path\" will host /some/local/path/foo.txt at /public/files/foo.txt; multiple directory mappings allowed"`

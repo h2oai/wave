@@ -17,6 +17,7 @@ import { box, Box, S, U } from '../core'
 import React from 'react'
 import { stylesheet } from 'typestyle'
 import { clas } from '../theme'
+import { toBrowserURL } from '../url'
 
 export const lightboxB: Box<LightboxProps | null> = box()
 
@@ -203,7 +204,7 @@ export const Lightbox = ({ images, defaultImageIdx }: LightboxProps) => {
           maxHeight: `calc(100vh - ${(2 * LIGHTBOX_PAGE_MARGIN) + ICON_SIZE + FOOTER_HEIGHT}px)`
         }}
         alt={title}
-        src={images[activeImageIdx].path}
+        src={images[activeImageIdx].path && toBrowserURL(images[activeImageIdx].path!)}
       />
       <span
         title={title}
@@ -240,7 +241,7 @@ export const Lightbox = ({ images, defaultImageIdx }: LightboxProps) => {
                 className={clas(css.navImg, 'lazy', css.imgHighlight)}
                 style={activeImageIdx === idx ? imageHighlightStyle : undefined}
                 alt={title}
-                data-src={image.path}
+                data-src={image.path && toBrowserURL(image.path)}
                 onClick={() => setActiveImageIdx(idx)}
               />
             )}

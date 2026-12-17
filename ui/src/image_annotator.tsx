@@ -7,6 +7,7 @@ import { fixRectIfNeeded, getRectCornerCursor, getRectCursorByCorner, isIntersec
 import { AnnotatorTags } from './text_annotator'
 import { clas, cssVar, cssVarValue, px } from './theme'
 import { wave } from './ui'
+import { toBrowserURL } from './url'
 
 /** Create a polygon annotation point with x and y coordinates.. */
 export interface ImageAnnotatorPoint {
@@ -807,7 +808,7 @@ export const XImageAnnotator = ({ model }: { model: ImageAnnotator }) => {
           <img
             ref={imgRef}
             className={css.img}
-            src={model.image}
+            src={toBrowserURL(model.image)}
             onLoad={onImgLoad}
             alt="Image to annotate / with annotations." />
         </div>

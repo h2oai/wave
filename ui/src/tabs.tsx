@@ -18,6 +18,7 @@ import React from 'react'
 import { stylesheet } from 'typestyle'
 import { wave } from './ui'
 import useUpdateOnlyEffect from './parts/useUpdateOnlyEffectHook'
+import { toBrowserURL } from './url'
 
 /**
  * Create a tab.
@@ -71,7 +72,7 @@ export const
         if (!name) return
         const tab = m.items?.find(t => t.name === name)
         if (tab?.path) {
-          window.open(tab.path, '_blank')
+          window.open(toBrowserURL(tab.path), '_blank')
           return
         }
         setSelected(name)
@@ -97,7 +98,7 @@ export const
           itemKey={t.name}
           headerText={t.label}
           headerButtonProps={t.path ? {
-            href: t.path,
+            href: toBrowserURL(t.path),
             target: '_blank',
             rel: 'noopener noreferrer',
           } : undefined}

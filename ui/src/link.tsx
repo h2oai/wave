@@ -18,6 +18,7 @@ import React from 'react'
 import { stylesheet } from 'typestyle'
 import { Component } from './form'
 import { clas, margin } from './theme'
+import { toBrowserURL } from './url'
 
 /**
  * Create a hyperlink.
@@ -106,17 +107,18 @@ export const
   XLink = ({ model: { name, disabled, path, label = path, download, target, button } }: { model: Link }) => {
     const
       _target = target === '' ? '_blank' : target,
+      url = path && toBrowserURL(path),
       onClick = React.useCallback((ev: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement | HTMLElement>) => {
-        if (download && path) {
+        if (download && url) {
           ev.preventDefault()
-          forceFileDownload(path)
+          forceFileDownload(url)
         }
         else if (button) {
-          window.open(path, _target)
+          window.open(url, _target)
         }
-      }, [_target, button, download, path])
+      }, [_target, button, download, url])
 
     return button
       ? <Fluent.DefaultButton data-test={name} text={label} disabled={disabled} onClick={onClick} />
-      : <Fluent.Link onClick={onClick} data-test={name} href={path} disabled={disabled} target={_target}>{label}</Fluent.Link>
+      : <Fluent.Link onClick={onClick} data-test={name} href={url} disabled={disabled} target={_target}>{label}</Fluent.Link>
   }

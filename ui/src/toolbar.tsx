@@ -21,6 +21,7 @@ import { CardEffect, cards } from './layout'
 import { fixMenuOverflowStyles } from './parts/utils'
 import { bond, wave } from './ui'
 import { forceFileDownload } from './link'
+import { toBrowserURL } from './url'
 
 /**
  * Create a command.
@@ -69,9 +70,9 @@ const
     const onClick = (ev?: React.MouseEvent<HTMLElement, MouseEvent> | React.KeyboardEvent<HTMLElement>) => {
       if (ev && download && path) {
         ev.preventDefault()
-        forceFileDownload(path)
+        forceFileDownload(toBrowserURL(path))
       }
-      else if (path) window.open(path, '_blank')
+      else if (path) window.open(toBrowserURL(path), '_blank')
       else if (name.startsWith('#')) window.location.hash = name.substring(1)
       else {
         wave.args[name] = value === undefined || value

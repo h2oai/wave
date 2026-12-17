@@ -20,6 +20,7 @@ import { cards } from './layout'
 import { Markdown } from './markdown'
 import { centerMixin, clas, cssVar, pc } from './theme'
 import { bond, wave } from './ui'
+import { toBrowserURL } from './url'
 
 const
   iconStyles: Fluent.IIconStyles = { root: { fontSize: 48, color: cssVar('$neutralPrimary'), fontWeight: 600 } },
@@ -121,7 +122,7 @@ export const View = bond(({ name, state, changed }: Model<State>) => {
         <div className={clas(css.lhs, !icon && image ? css.imgSpecified : '')}>
           {
             image
-              ? <div className={css.img} style={{ backgroundImage: `url('${image}')` }}></div>
+              ? <div className={css.img} style={{ backgroundImage: `url('${toBrowserURL(image)}')` }}></div>
               : <Fluent.Icon iconName={icon || 'MiniExpand'} className={css.iconWrapper} styles={iconStyles} />
           }
         </div>

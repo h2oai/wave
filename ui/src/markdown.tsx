@@ -21,6 +21,7 @@ import { stylesheet } from 'typestyle'
 import { ClipboardCopyButton } from './copyable_text'
 import { cards, grid, substitute } from './layout'
 import { bond } from './ui'
+import { toBrowserURL } from './url'
 import styles from './markdown.module.css'
 
 const
@@ -102,7 +103,13 @@ export const Markdown = ({ source, compact = true }: { source: S, compact?: B })
         codeBlockIdx.current++
         return ret
       }
-    }), []),
+    }).use(md => md.core.ruler.push('wave_urls', ({ tokens }) => {
+      // Link and image paths are server paths: map them to the browser's.
+      for (const { children } of tokens) for (const t of children ?? []) {
+        if (t.type === 'link_open') t.attrSet('href', toBrowserURL(t.attrGet('href') ?? ''))
+        else if (t.type === 'image') t.attrSet('src', toBrowserURL(t.attrGet('src') ?? ''))
+      }
+    })), []),
     html = React.useMemo(() => {
       const html = markdown.render(source)
       codeBlockIdx.current = 0

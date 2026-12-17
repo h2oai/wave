@@ -21,6 +21,7 @@ import { cards } from './layout'
 import { Markdown } from './markdown'
 import { clas, cssVar, cssVarValue, margin, px } from './theme'
 import { bond, wave } from './ui'
+import { toBrowserURL } from './url'
 
 const css = stylesheet({
   card: {
@@ -139,7 +140,7 @@ export const View = bond(({ name, state, changed }: Model<State>) => {
         onClick={onClick}
         className={clas(css.card, stateName ? css.clickable : '')}
       >
-        <div className={css.img} style={{ backgroundImage: `url('${image}')` }}>
+        <div className={css.img} style={{ backgroundImage: `url('${toBrowserURL(image)}')` }}>
           <div className={css.header} style={{ background: getGradient() }}>
             <div>
               <div className='wave-s20 wave-w6'>{title}</div>

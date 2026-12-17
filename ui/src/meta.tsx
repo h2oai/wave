@@ -23,6 +23,7 @@ import { SidePanel, sidePanelB } from './side_panel'
 import { themeB, themesB } from './theme'
 import { setupTracker, Tracker } from './tracking'
 import { bond } from './ui'
+import { toBrowserURL } from './url'
 
 
 export type FlexBox = Partial<{ zone: S, order: U, size: S, width: S, height: S }>
@@ -211,7 +212,7 @@ export const
         if (redirect === url.hash) {
           location.hash = redirect
         } else {
-          location.replace(redirect)
+          location.replace(toBrowserURL(redirect))
         }
       } catch (e) {
         console.error(`Could not redirect: ${redirect} is an invalid URL`, e)
@@ -250,7 +251,7 @@ export const
       stylesheets.forEach(({ path, media, cross_origin }) => {
         const linkEl = document.createElement('link')
         linkEl.rel = 'stylesheet'
-        linkEl.href = path
+        linkEl.href = toBrowserURL(path)
         linkEl.as = 'style'
         if (media) linkEl.media = media
         if (cross_origin) linkEl.crossOrigin = cross_origin

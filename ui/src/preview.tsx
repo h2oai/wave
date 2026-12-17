@@ -20,6 +20,7 @@ import { cards } from './layout'
 import { clas, cssVar } from './theme'
 import { bond, wave } from './ui'
 import * as Fluent from '@fluentui/react'
+import { toBrowserURL } from './url'
 
 const css = stylesheet({
   card: {
@@ -88,7 +89,7 @@ export const View = bond(({ name, state, changed }: Model<State>) => {
         data-test={name}
         onClick={stateName && !label ? onClick : undefined}
         className={clas(css.card, stateName && !label ? css.clickable : '')}
-        style={{ backgroundImage: `url('${image}')` }}
+        style={{ backgroundImage: `url('${toBrowserURL(image)}')` }}
       >
         <div className={css.content} style={{ background: cssVar('$card7'), boxShadow: `0px 6px 30px 30px ${cssVar('$card7')}` }}>
           <div className={css.header}>

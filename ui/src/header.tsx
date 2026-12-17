@@ -23,6 +23,7 @@ import { Z_INDEX } from './parts/styleConstants'
 import { centerMixin, clas, cssVar, important, padding, px } from './theme'
 import { Command } from './toolbar'
 import { bond } from './ui'
+import { toBrowserURL } from './url'
 
 const css = stylesheet({
   card: {
@@ -134,7 +135,7 @@ export const View = bond(({ name, state, changed }: Model<State & { commands: Co
         <div data-test={name} className={clas(css.card, getEffectClass(toCardEffect(color)))} style={{ background: color === 'transparent' ? 'transparent' : cssVar(`$${color}`) }}>
           <div className={css.inline}>
             {nav && <Fluent.Icon onClick={showNav} className={clas(css.icon, css.burger)} iconName='GlobalNavButton' style={{ color: cssVar(icon_color) }} />}
-            {image && <Fluent.Image src={image} className={css.logo} imageFit={Fluent.ImageFit.centerCover} onClick={onLogoClick} />}
+            {image && <Fluent.Image src={toBrowserURL(image)} className={css.logo} imageFit={Fluent.ImageFit.centerCover} onClick={onLogoClick} />}
             {icon && !image && <Fluent.Icon className={css.icon} iconName={icon} style={{ color: cssVar(icon_color) }} />}
             <div className={css.nudgeUp}>
               <div className={clas(color !== 'primary' ? css.title : '', 'wave-s24 wave-w5')}>{title}</div>

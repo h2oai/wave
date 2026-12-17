@@ -19,6 +19,7 @@ import { stylesheet } from 'typestyle'
 import { CardEffect, cards } from './layout'
 import { Tab } from './tabs'
 import { bond, wave } from './ui'
+import { toBrowserURL } from './url'
 
 /** Create a card containing tabs for navigation. */
 interface State {
@@ -51,7 +52,7 @@ export const
         if (!name || valueB() === name) return
         const tab = state.items.find(t => t.name === name)
         if (tab?.path) {
-          window.open(tab.path, '_blank')
+          window.open(toBrowserURL(tab.path), '_blank')
           return
         }
         state.value = name
@@ -75,7 +76,7 @@ export const
               headerText={label}
               itemIcon={icon}
               headerButtonProps={path ? {
-                href: path,
+                href: toBrowserURL(path),
                 target: '_blank',
                 rel: 'noopener noreferrer',
               } : undefined}

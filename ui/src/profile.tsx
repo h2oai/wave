@@ -20,6 +20,7 @@ import { cards } from './layout'
 import { Persona, XPersona } from './persona'
 import { border, cardPadding, cssVar } from './theme'
 import { bond } from './ui'
+import { toBrowserURL } from './url'
 
 const
   imageBorder = 2,
@@ -97,7 +98,7 @@ export const View = bond(({ name, state, changed }: Model<State>) => {
       const { image, persona, items, height } = state
       return (
         <div data-test={name} className={css.card}>
-          <div className={css.img} style={{ backgroundImage: `url('${image}')` }}></div>
+          <div className={css.img} style={{ backgroundImage: `url('${toBrowserURL(image)}')` }}></div>
           <div className={css.content} style={{ height }}>
             {persona.persona && <div className={css.persona} style={{ marginTop: getTopOffset(persona.persona) }}><XPersona model={persona.persona} /></div>}
             {items && <div className={css.items}><XComponents items={items} /></div>}

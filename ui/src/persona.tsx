@@ -3,6 +3,7 @@ import { Id, S } from './core'
 import React from 'react'
 import { cssVar } from './theme'
 import { wave } from './ui'
+import { toBrowserURL } from './url'
 
 
 /** 
@@ -55,7 +56,7 @@ export const XPersona = ({ model }: { model: Persona }) => {
         text={model.title}
         secondaryText={model.subtitle}
         tertiaryText={model.caption}
-        imageUrl={model.image}
+        imageUrl={model.image && toBrowserURL(model.image)}
         imageInitials={model.initials}
         initialsColor={cssVar(model.initials_color)}
         size={model.size ? fluentPersonaSizes[model.size] : Fluent.PersonaSize.size72}
