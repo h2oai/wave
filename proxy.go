@@ -17,8 +17,12 @@ package wave
 import (
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
+	"net/netip"
+	"slices"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -52,10 +56,57 @@ type ProxyResult struct {
 	Result *ProxyResponse `json:"result"`
 }
 
+// Destinations the proxy refuses to connect to, in addition to the netip
+// classifications used in checkProxyDest. Loopback is intentionally allowed
+// because the IDE talks to the local Wave server through the proxy.
+var blockedProxyPrefixes = []netip.Prefix{
+	netip.MustParsePrefix("100.64.0.0/10"),  // CGNAT
+	netip.MustParsePrefix("192.0.0.0/24"),   // IETF special-purpose
+	netip.MustParsePrefix("64:ff9b::/96"),   // NAT64
+	netip.MustParsePrefix("64:ff9b:1::/48"), // NAT64 local-use
+	netip.MustParsePrefix("2002::/16"),      // 6to4
+}
+
+func checkProxyDest(address string) error {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		return fmt.Errorf("proxy request refused: invalid address %q", address)
+	}
+	ip, err := netip.ParseAddr(host)
+	if err != nil {
+		return fmt.Errorf("proxy request refused: invalid address %q", address)
+	}
+	ip = ip.Unmap()
+	inBlockedPrefix := slices.ContainsFunc(blockedProxyPrefixes, func(p netip.Prefix) bool { return p.Contains(ip) })
+	if ip.IsLinkLocalUnicast() || ip.IsPrivate() || ip.IsMulticast() || ip.IsUnspecified() || inBlockedPrefix {
+		return fmt.Errorf("proxy request refused: destination %s is not allowed", ip)
+	}
+	return nil
+}
+
+// newProxyTransport clones http.DefaultTransport (so -no-tls-verify applies) and
+// makes every connection go through a dialer that checks the resolved IP.
+func newProxyTransport() *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.Proxy = nil // An upstream proxy would make the guard see the proxy's IP instead of the target's.
+	t.DialTLS = nil
+	t.DialTLSContext = nil
+	dialer := &net.Dialer{
+		Timeout:   30 * time.Second,
+		KeepAlive: 30 * time.Second,
+		Control: func(network, address string, _ syscall.RawConn) error {
+			return checkProxyDest(address)
+		},
+	}
+	t.DialContext = dialer.DialContext
+	return t
+}
+
 func newProxy(auth *Auth, maxRequestSize, maxResponseSize int64) *Proxy {
 	return &Proxy{
 		&http.Client{
-			Timeout: time.Second * 10,
+			Timeout:   time.Second * 10,
+			Transport: newProxyTransport(),
 		},
 		auth,
 		maxRequestSize,
