@@ -96,6 +96,27 @@ describe('XChatbot', () => {
     expect(getByText('Hello!')).toBeInTheDocument()
   })
 
+  it('Submits user input on Send button click after another component interaction', () => {
+    const { getByRole, getByTestId } = render(<XChatbot {...model} />)
+    fireEvent.change(getByRole('textbox'), { target: { value: 'Hello!' } })
+    // Args are cleared after every push.
+    delete wave.args[name]
+    fireEvent.click(getByTestId(`${name}-submit`))
+    expect(wave.args[name]).toBe('Hello!')
+    expect(pushMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('Submits user input on Enter key press after another component interaction', () => {
+    const { getByRole } = render(<XChatbot {...model} />)
+    const input = getByRole('textbox')
+    fireEvent.change(input, { target: { value: 'Hello!' } })
+    // Args are cleared after every push.
+    delete wave.args[name]
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })
+    expect(wave.args[name]).toBe('Hello!')
+    expect(pushMock).toHaveBeenCalledTimes(1)
+  })
+
   it('Does not submit empty user input', () => {
     const { getByRole, getByTestId } = render(<XChatbot {...model} />)
     const sendButton = getByTestId(`${name}-submit`)

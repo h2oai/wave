@@ -181,6 +181,7 @@ export const XChatbot = (props: Chatbot) => {
     submit = () => {
       if (!userInput.trim()) return
       setMsgs([...msgs, { content: userInput, from_user: true }])
+      wave.args[props.name] = userInput
       wave.push()
       setUserInput('')
     },
